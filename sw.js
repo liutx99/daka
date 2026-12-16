@@ -1,5 +1,5 @@
 // 打开过一次后，没网也能用。有网时在后台悄悄更新，下次打开生效。
-var CACHE = 'kaogong-3';
+var CACHE = 'kaogong-4';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png'];
 
 self.addEventListener('install', function (e) {

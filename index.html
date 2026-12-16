@@ -6,139 +6,212 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="考公打卡">
-<meta name="theme-color" content="#fdf6f5">
+<meta name="theme-color" content="#ffe0a0">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>考公打卡</title>
 <style>
-/* 样子取自考试用的答题卡：红色细线、填涂框、顶部黑色定位块 */
+/* 暖黄底、软乎乎的圆角；小水豚趴在卡片上，打了卡的日子变成小橘子 */
 :root {
   color-scheme: light;
-  --paper: #fdf6f5;
-  --card: #ffffff;
-  --red: #c8374d;
-  --red-soft: #eeb9c0;
-  --red-wash: #fbe9eb;
-  --line: #f4dade;
-  --lead: #2d2f36;
-  --text: #2d2f36;
-  --mute: #7d6c70;
+  --paper: #fff5df;
+  --card: #fffdf8;
+  --cream: #fff1cf;
+  --sun: #ffc44d;
+  --tang: #ffa634;
+  --tang-deep: #dd7a12;
+  --pink: #ffa9b8;
+  --pink-wash: #ffe8ea;
+  --text: #573414;
+  --mute: #87603c;
+  --hot: #b4540a;
+  --right: #3d7a30;
+  --wrong: #c03c52;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
-  margin: 0; background: var(--paper); color: var(--text);
-  font: 16px/1.5 -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  margin: 0; background: linear-gradient(#ffe0a0, var(--paper) 260px) no-repeat var(--paper); color: var(--text);
+  font: 16px/1.5 ui-rounded, "Yuanti SC", -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   font-variant-numeric: tabular-nums;
 }
-main { max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px); }
+main { max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 32px); }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--red-soft); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 [hidden] { display: none !important; }
+.defs { position: absolute; width: 0; height: 0; }
 
-.marks { display: flex; justify-content: space-between; margin-bottom: 16px; }
-.marks i { width: 14px; height: 7px; background: var(--lead); }
-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-h1 { font-size: 16px; margin: 0; color: var(--red); font-weight: 600; }
-.when { font-size: 26px; font-weight: 700; line-height: 1.2; }
-.streak { text-align: right; line-height: 1.1; white-space: nowrap; }
-.streak b { font-size: 44px; font-weight: 700; color: var(--red); letter-spacing: -1px; }
-.streak span { font-size: 14px; color: var(--mute); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 15px; margin: 0; color: var(--hot); font-weight: 600; }
+.when { font-size: 25px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.streak { display: flex; align-items: center; gap: 5px; padding: 4px 14px 4px 8px; border-radius: 99px; background: var(--card); box-shadow: 0 3px 0 #f3cf85; font-size: 14px; white-space: nowrap; }
+.streak svg { width: 26px; height: 26px; }
+.streak b { font-size: 24px; line-height: 1.2; color: var(--hot); }
 
-section { background: var(--card); border: 1px solid var(--red-soft); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
-h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
-.label { display: block; font-size: 14px; color: var(--mute); margin-bottom: 8px; }
+/* 小水豚和她的气泡 */
+.hello { display: flex; align-items: flex-end; position: relative; z-index: 1; margin: 2px 0 -8px; pointer-events: none; }
+.pet { flex: none; width: 138px; margin-left: 2px; padding: 0; border: 0; border-radius: 40px; background: none; pointer-events: auto; }
+.pet svg { display: block; width: 100%; overflow: visible; }
+.bubble { position: relative; flex: 1; min-height: 46px; margin: 0 0 34px 8px; padding: 10px 14px; border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 #f3cf85; font-size: 15px; line-height: 1.45; white-space: pre-line; }
+.bubble::before { content: ""; position: absolute; left: -9px; bottom: 12px; border: 6px solid transparent; border-right: 11px solid var(--card); border-left: 0; }
+.mood { display: none; }
+[data-mood="wait"] .m-wait, [data-mood="look"] .m-look, [data-mood="happy"] .m-happy, [data-mood="sleep"] .m-sleep { display: inline; }
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+.hop { animation: hop .6s ease-out; }
+@keyframes hop { 0%, 100% { transform: none; } 30% { transform: translateY(-9px) rotate(-2deg); } 60% { transform: translateY(0) rotate(2deg); } 80% { transform: translateY(-3px); } }
+.float { animation: float 2.6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-5px); } }
+
+section { background: var(--card); border-radius: 22px; padding: 16px 14px; margin-bottom: 16px; box-shadow: 0 4px 0 #f6dca6; }
+h2 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
 
 /* 一排科目，点哪科才展开哪科 */
 .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.chip { height: 42px; padding: 0; border: 1.5px solid var(--red-soft); border-radius: 5px; background: #fff; color: var(--red); font-size: 15px; transition: background .12s, color .12s; }
-.chip[aria-pressed="true"] { background: var(--lead); border-color: var(--lead); color: #fff; }
-.sheet { margin-top: 10px; border: 1px solid var(--red-soft); border-radius: 6px; overflow: hidden; }
-.item { display: grid; grid-template-columns: 50px repeat(3, 1fr); height: 48px; }
-.item:not([hidden]) ~ .item { border-top: 1px solid var(--line); }
-.item > span { display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; background: var(--red-wash); }
-.item label { display: flex; align-items: center; min-width: 0; padding-right: 8px; border-left: 1px solid var(--line); color: var(--mute); font-size: 13px; cursor: text; }
-.item label:focus-within { box-shadow: inset 0 -2px 0 var(--red); }
-.item label.bad { background: var(--red-wash); box-shadow: inset 0 -2px 0 var(--red); }
+.chip { height: 42px; padding: 0; border: 0; border-radius: 15px; background: var(--cream); box-shadow: 0 3px 0 #f3d79b; font-size: 15px; transition: transform .1s, box-shadow .1s, background .12s; }
+.chip:active, .chip[aria-pressed="true"] { transform: translateY(3px); box-shadow: none; }
+.chip[aria-pressed="true"] { background: var(--tang); font-weight: 700; }
+.sheet { display: grid; gap: 7px; margin-top: 13px; }
+.item { display: grid; grid-template-columns: 34px repeat(3, 1fr) 39px; align-items: center; gap: 5px; padding: 5px; border-radius: 16px; background: var(--cream); }
+.item > span { font-size: 15px; font-weight: 700; text-align: center; white-space: nowrap; }
+.item > output { font-size: 15px; font-weight: 700; text-align: center; color: var(--hot); }
+.item label { display: flex; align-items: center; min-width: 0; height: 42px; padding-right: 8px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: var(--mute); font-size: 14px; cursor: text; }
+.item label:nth-of-type(2) { color: var(--right); }
+.item label:nth-of-type(3) { color: var(--wrong); }
+.item label:focus-within { border-color: var(--tang); }
 .item input {
-  flex: 1; width: 0; min-width: 0; height: 100%; padding: 0 2px 0 8px; border: 0; background: none; outline: none;
-  color: var(--text); font-size: 19px; font-weight: 600; text-align: center; appearance: textfield; -moz-appearance: textfield;
+  flex: 1; width: 0; min-width: 0; height: 100%; padding: 0 1px 0 4px; border: 0; background: none; outline: none;
+  color: var(--text); font-size: 19px; font-weight: 700; text-align: center; appearance: textfield; -moz-appearance: textfield;
 }
 .item input::-webkit-inner-spin-button { display: none; }
-.item input::placeholder { color: #d3c2c6; font-weight: 400; }
-.say { margin: 8px 0 0; font-size: 14px; color: var(--mute); }
+.item input::placeholder { color: #dcc8a8; font-weight: 400; }
+.say { margin: 9px 4px 0; font-size: 14px; color: var(--mute); }
 .say:empty { display: none; }
-.say.bad { color: var(--red); font-weight: 600; }
-#n { display: block; width: 100%; min-height: 46px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--red-soft); border-radius: 6px; resize: none; background: #fff; }
-#n::placeholder { color: #a8969b; }
-#n:focus { outline: none; border-color: var(--red); }
+#n { display: block; width: 100%; min-height: 48px; margin-top: 13px; padding: 10px 14px; border: 2px solid var(--cream); border-radius: 16px; resize: none; background: #fff; }
+#n::placeholder { color: #a88a68; }
+#n:focus { outline: none; border-color: var(--tang); }
 
-.go { width: 100%; height: 52px; margin-top: 12px; border: 0; border-radius: 6px; background: var(--red); color: #fff; font-size: 18px; font-weight: 600; }
-.go:active { background: #a92a3e; }
-.sub { display: flex; gap: 10px; margin-top: 10px; }
-.sub button { flex: 1; height: 44px; border: 1px solid var(--red-soft); border-radius: 6px; background: #fff; color: var(--red); }
-.link { height: 44px; padding: 0 14px; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; text-decoration-color: var(--red-soft); text-underline-offset: 4px; }
+.go { width: 100%; height: 54px; margin-top: 13px; border: 0; border-radius: 27px; background: linear-gradient(#ffc04f, var(--tang)); box-shadow: 0 5px 0 var(--tang-deep); font-size: 19px; font-weight: 700; }
+.go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tang-deep); }
+.sub { display: flex; gap: 10px; margin-top: 16px; }
+.sub button { flex: 1; height: 44px; border: 0; border-radius: 22px; background: var(--pink-wash); color: #8d3346; font-weight: 600; }
+.sub button:active { background: #ffd5da; }
+.link { height: 44px; padding: 0 14px; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; text-decoration-color: #e6c48c; text-underline-offset: 4px; }
 section > .link { display: block; margin: 2px auto -12px; }
 
-.stats { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 12px; padding: 14px 4px; text-align: center; }
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 10px; text-align: center; }
 .stats div { grid-column: span 2; }
-.stats .half { grid-column: span 3; }
-.stats .half + .half, .stats div:not(.half) + div { border-left: 1px solid var(--line); }
-.stats hr { grid-column: 1 / -1; width: calc(100% - 24px); margin: 0 auto; border: 0; border-top: 1px solid var(--line); }
-.stats b { display: block; font-size: 20px; line-height: 1.35; }
-.stats .half b { font-size: 26px; }
-.stats b i { font-style: normal; font-size: 14px; font-weight: 500; margin: 0 2px; }
+.stats .half { grid-column: span 3; padding: 9px 4px 10px; border-radius: 17px; background: var(--cream); }
+.stats .half + .half { background: var(--pink-wash); }
+.stats b { display: block; font-size: 21px; line-height: 1.35; white-space: nowrap; }
+.stats .half b { font-size: 25px; }
+.stats b i { font-style: normal; font-size: 14px; font-weight: 600; margin: 0 1px; }
 .stats span { font-size: 13px; color: var(--mute); }
-.bar { display: grid; grid-template-columns: 32px minmax(16px, 1fr) 76px 46px 38px; align-items: center; gap: 8px; height: 28px; font-size: 13px; text-align: right; white-space: nowrap; }
+.bar { display: grid; grid-template-columns: 32px minmax(16px, 1fr) 76px 46px 38px; align-items: center; gap: 8px; height: 30px; font-size: 13px; text-align: right; white-space: nowrap; }
 .bar span:first-child { font-size: 15px; text-align: left; }
-.track { height: 8px; border-radius: 0 4px 4px 0; background: var(--red-wash); overflow: hidden; }
-.track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--lead); }
+.track { height: 10px; border-radius: 5px; background: var(--cream); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 5px; background: var(--tang); }
 
 .calhead { display: flex; align-items: center; justify-content: space-between; margin: -6px 0 4px; }
 .calhead strong { font-size: 16px; }
-.calhead button { width: 44px; height: 44px; border: 0; background: none; color: var(--red); font-size: 22px; }
-.calhead button:disabled { color: var(--red-soft); cursor: default; }
-.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.calhead button { width: 44px; height: 44px; border: 0; background: none; color: var(--hot); font-size: 24px; }
+.calhead button:disabled { color: #ecd3a6; cursor: default; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px 0; justify-items: center; text-align: center; }
 .grid small { color: var(--mute); font-size: 12px; }
-.day { height: 38px; padding: 0; border: 1px solid var(--red-soft); border-radius: 4px; background: #fff; color: var(--red); font-size: 15px; }
-.day.done { background: var(--lead); border-color: var(--lead); color: #fff; }
-.day.rest { background: var(--red-wash); color: var(--mute); }
-.day:disabled { border-color: #f6e3e6; color: #dcc6ca; cursor: default; }
-.day.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--red); }
-.day.sel:not(.today) { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--lead); }
-.day.pop { animation: pop .35s ease-out; }
-@keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
-.hint { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+.day { position: relative; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--cream); font-size: 15px; }
+.day.done { background: radial-gradient(circle at 35% 28%, #ffd27c, var(--tang) 62%, #f7932a); font-weight: 700; }
+.day.done::before { content: ""; position: absolute; left: 17px; top: -4px; width: 12px; height: 7px; border-radius: 0 100% 0 100%; background: #6fae4c; transform: rotate(-14deg); }
+.day.rest { background: var(--pink-wash); color: #8d3346; }
+.day.rest::after { content: "z"; position: absolute; right: 1px; top: -6px; font-size: 13px; font-weight: 700; }
+.day:disabled { background: none; color: #cdb692; cursor: default; }
+.day.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--wrong); }
+.day.sel:not(.today) { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--mute); }
+.day.pop { animation: pop .45s ease-out; }
+@keyframes pop { 0% { transform: scale(.3); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.hint { margin: 12px 4px 0; font-size: 13px; color: var(--mute); }
 
 footer { display: flex; justify-content: center; gap: 4px; }
-.warn { background: var(--red); color: #fff; border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; }
+.warn { background: var(--wrong); color: #fff; border-radius: 16px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; }
 #toast {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); transform: translate(-50%, 20px); width: max-content; max-width: 86vw;
-  background: var(--lead); color: #fff; border-radius: 6px; padding: 11px 18px; opacity: 0; pointer-events: none; transition: .2s; text-align: center;
+  position: fixed; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); transform: translate(-50%, 20px); width: max-content; max-width: 86vw;
+  background: var(--text); color: #fff8e8; border-radius: 22px; padding: 11px 20px; opacity: 0; pointer-events: none; transition: .2s; text-align: center;
 }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
-dialog { border: 0; border-radius: 8px; padding: 18px; width: min(92vw, 420px); color: var(--text); }
-dialog::backdrop { background: rgba(45, 47, 54, .5); }
+.drop { position: fixed; z-index: 2; top: -40px; width: 30px; height: 30px; pointer-events: none; animation: drop 1.7s ease-in both; }
+@keyframes drop { 80% { opacity: 1; } 100% { transform: translateY(105vh) rotate(300deg); opacity: 0; } }
+dialog { border: 0; border-radius: 22px; padding: 18px; width: min(92vw, 420px); color: var(--text); background: var(--card); }
+dialog::backdrop { background: rgba(87, 52, 20, .5); }
 dialog p { margin: 0 0 10px; }
-dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid var(--red-soft); border-radius: 6px; font-size: 16px; }
+dialog textarea { width: 100%; height: 130px; padding: 10px; border: 2px solid var(--cream); border-radius: 14px; font-size: 16px; }
+@media (max-width: 359px) {
+  .when { font-size: 21px; }
+  .streak { padding: 3px 11px 3px 7px; }
+  .pet { width: 116px; }
+  .bubble { margin-bottom: 26px; padding: 8px 12px; font-size: 14px; }
+  section { padding: 14px 10px; }
+  .item { gap: 4px; padding: 4px; }
+  .item label { padding-right: 4px; font-size: 13px; }
+  .item input { padding: 0; font-size: 17px; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <svg class="defs" aria-hidden="true">
+    <defs>
+      <radialGradient id="gFur" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#ffe394"/><stop offset=".55" stop-color="#ffcb4e"/><stop offset="1" stop-color="#f5a92c"/></radialGradient>
+      <radialGradient id="gNose" cx=".5" cy=".22" r=".85"><stop offset="0" stop-color="#ffbc5c"/><stop offset=".55" stop-color="#fd9d33"/><stop offset="1" stop-color="#ee801a"/></radialGradient>
+      <linearGradient id="gCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc6d0"/><stop offset="1" stop-color="#ff9db0"/></linearGradient>
+      <radialGradient id="gTang" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffcf7a"/><stop offset=".5" stop-color="#ff9d2e"/><stop offset="1" stop-color="#ee7a14"/></radialGradient>
+      <clipPath id="edge"><path d="M-20-60H240V138H-20z"/></clipPath>
+      <symbol id="tang" viewBox="0 0 40 40"><circle cx="20" cy="23" r="15" fill="url(#gTang)"/><path d="M20 10C21 3 28 1 34 3 33 9 27 12 20 10z" fill="#6fae4c"/><path d="M20 11V7" stroke="#8a5a2b" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="flower" viewBox="-10 -10 20 20"><g fill="#fff"><circle cy="-5" r="4"/><circle cx="4.8" cy="-1.5" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/><circle cx="-4.8" cy="-1.5" r="4"/></g><circle r="2.8" fill="#ffc44d"/></symbol>
+    </defs>
+  </svg>
   <p class="warn" id="warn" hidden>这个浏览器存不住记录。请换手机自带的浏览器打开，别用无痕模式。</p>
 
   <header>
     <div><h1 id="kind">今天</h1><div class="when" id="when"></div></div>
-    <div class="streak"><span>连续</span> <b id="streak">0</b> <span>天</span></div>
+    <div class="streak"><svg aria-hidden="true"><use href="#tang"/></svg><span>连续</span><b id="streak">0</b><span>天</span></div>
   </header>
 
+  <div class="hello">
+    <button type="button" class="pet" id="pet" aria-label="摸摸小水豚">
+      <svg id="lu" viewBox="0 -34 220 186" data-mood="wait" aria-hidden="true">
+        <g clip-path="url(#edge)">
+          <ellipse cx="42" cy="50" rx="18" ry="17" fill="url(#gFur)"/><ellipse cx="41" cy="52" rx="9" ry="9" fill="#f0912c"/>
+          <ellipse cx="178" cy="50" rx="18" ry="17" fill="url(#gFur)"/><ellipse cx="179" cy="52" rx="9" ry="9" fill="#f0912c"/>
+          <path d="M110 4C152 4 172 34 178 66 187 84 203 100 203 128 203 164 160 180 110 180S17 164 17 128C17 100 33 84 42 66 48 34 68 4 110 4z" fill="url(#gFur)"/>
+          <ellipse cx="110" cy="126" rx="82" ry="47" fill="url(#gNose)"/>
+          <ellipse cx="38" cy="99" rx="13" ry="8" fill="#ff8f86" opacity=".6"/><ellipse cx="182" cy="99" rx="13" ry="8" fill="#ff8f86" opacity=".6"/>
+          <ellipse cx="94" cy="96" rx="4.6" ry="3.4" fill="#b9590d"/><ellipse cx="126" cy="96" rx="4.6" ry="3.4" fill="#b9590d"/>
+          <g class="mood m-wait"><g class="blink" fill="#3d2410"><circle cx="69" cy="69" r="7.5"/><circle cx="151" cy="69" r="7.5"/><g fill="#fff"><circle cx="71.5" cy="66" r="2.6"/><circle cx="153.5" cy="66" r="2.6"/></g></g></g>
+          <g class="mood m-look"><g class="blink" fill="#3d2410"><circle cx="72" cy="72" r="7.5"/><circle cx="148" cy="72" r="7.5"/><g fill="#fff"><circle cx="73" cy="75" r="2.6"/><circle cx="149" cy="75" r="2.6"/></g></g></g>
+          <path class="mood m-happy" d="M60 72Q69 60 78 72M142 72Q151 60 160 72" fill="none" stroke="#3d2410" stroke-width="4.5" stroke-linecap="round"/>
+          <path class="mood m-sleep" d="M60 69Q69 77 78 69M142 69Q151 77 160 69" fill="none" stroke="#3d2410" stroke-width="4.5" stroke-linecap="round"/>
+          <path class="mood m-wait" d="M100 117Q105 123 110 117 115 123 120 117" fill="none" stroke="#9a470a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="mood m-look" d="M100 117Q105 123 110 117 115 123 120 117" fill="none" stroke="#9a470a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="mood m-happy" d="M95 113Q110 117 125 113 124 131 110 131T95 113z" fill="#8f3a1c"/><path class="mood m-happy" d="M102 126Q110 120 118 126 115 131 110 131T102 126z" fill="#ff8f9c"/>
+          <path class="mood m-sleep" d="M103 118Q110 122 117 118" fill="none" stroke="#9a470a" stroke-width="3.5" stroke-linecap="round"/>
+          <g fill="#fffaf0" stroke="#ffd3d9" stroke-width="1.5"><circle cx="50" cy="51" r="9"/><circle cx="60" cy="42" r="9"/><circle cx="72" cy="36" r="9"/><circle cx="85" cy="32" r="9"/><circle cx="98" cy="30" r="9"/><circle cx="110" cy="29" r="9"/><circle cx="122" cy="30" r="9"/><circle cx="135" cy="32" r="9"/><circle cx="148" cy="36" r="9"/><circle cx="160" cy="42" r="9"/><circle cx="170" cy="51" r="9"/></g>
+          <path d="M48 49C48 12 76-10 110-10S172 12 172 49C154 34 133 27 110 27S66 34 48 49z" fill="url(#gCap)"/>
+          <use href="#flower" x="66" y="11" width="18" height="18"/><use href="#flower" x="101" y="5" width="18" height="18"/><use href="#flower" x="136" y="11" width="18" height="18"/>
+          <use href="#tang" x="91" y="-36" width="38" height="38"/>
+          <g transform="translate(168 42) rotate(24)"><path d="M0 0C-8-13-23-12-22 0S-8 13 0 0zM0 0C8-13 23-12 22 0S8 13 0 0z" fill="#ff7f97"/><circle r="5.5" fill="#f2657f"/></g>
+        </g>
+        <g fill="url(#gFur)"><ellipse cx="46" cy="139" rx="21" ry="12.5"/><ellipse cx="174" cy="139" rx="21" ry="12.5"/></g>
+        <path d="M39 144v4M47 145v4M166 145v4M174 144v4" stroke="#e08f1c" stroke-width="2.5" stroke-linecap="round"/>
+        <g class="mood m-sleep"><g class="float" fill="#87603c" font-size="24" font-weight="700"><text x="190" y="14">z</text><text x="204" y="-6" font-size="17">z</text></g></g>
+        <g class="mood m-happy"><g class="float" fill="#ff7f97"><path d="M202 14c-5-9-17-3-12 6 3 5 8 8 12 11 4-3 9-6 12-11 5-9-7-15-12-6z"/><path d="M14 6c-3-6-11-2-8 4 2 3 5 5 8 7 3-2 6-4 8-7 3-6-5-10-8-4z"/></g></g>
+      </svg>
+    </button>
+    <p class="bubble" id="ask" aria-live="polite"></p>
+  </div>
   <section>
-    <span class="label" id="ask"></span>
-    <div class="chips" id="chips" role="group" aria-labelledby="ask"></div>
+    <div class="chips" id="chips" role="group" aria-label="科目"></div>
     <div class="sheet" id="rows" hidden></div>
     <p class="say" id="sum" aria-live="polite"></p>
     <p class="say" id="old"></p>
@@ -156,7 +229,6 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   <section class="stats" aria-label="统计">
     <div class="half"><b id="sToday">–</b><span>今日学习</span></div>
     <div class="half"><b id="sAvg">–</b><span>平均每天</span></div>
-    <hr>
     <div><b id="sDays">0</b><span>打卡天数</span></div>
     <div><b id="sQ">0</b><span>做题数</span></div>
     <div><b id="sRate">–</b><span>正确率</span></div>
@@ -167,7 +239,7 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   <section>
     <div class="calhead"><button type="button" id="prev" aria-label="上个月">‹</button><strong id="month"></strong><button type="button" id="next" aria-label="下个月">›</button></div>
     <div class="grid" id="cal"></div>
-    <p class="hint">涂黑的是打了卡的日子，点哪天都能补填或修改。</p>
+    <p class="hint">小橘子是打了卡的日子，点哪天都能补填或修改。</p>
   </section>
 
   <footer><button type="button" class="link" id="backup">备份记录</button><button type="button" class="link" id="restore">恢复记录</button></footer>
@@ -186,6 +258,7 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   var KEY = 'kaogong.v1';
   var SUBJECTS = ['言语', '判断', '资料', '数量', '常识', '申论'];
   var WEEK = '日一二三四五六';
+  var FIELDS = ['t', 'r', 'w']; // 分钟、做对、做错
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
@@ -197,18 +270,18 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
   function pretty(s) { var d = parse(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + WEEK[d.getDay()]; }
 
-  // ---- 做题成绩：q 题数，r 做对数（由正确率换算，可以有小数），rq 其中填了正确率的题数（和 q 一样就不存） ----
+  // ---- 做题成绩：q 题数，r 做对数。旧版可以只填题数不填正确率，所以 r 可能是 null；rq 是其中知道对错的题数，和 q 一样就不存 ----
   function score(x) {
     var q = x && typeof x === 'object' ? int(x.q, 9999) : 0;
     if (!q) return null;
     var has = x.r !== null && x.r !== undefined && x.r !== '' && Number(x.r) >= 0;
     var rq = has ? Math.min(int(x.rq, 9999) || q, q) : 0;
-    var o = { q: q, r: has ? Math.round(Math.min(Number(x.r), rq) * 1e4) / 1e4 : null };
+    var o = { q: q, r: has ? Math.round(Math.min(Number(x.r), rq)) : null };
     if (has && rq < q) o.rq = rq;
     return o;
   }
   function known(x) { return x.r === null ? 0 : x.rq || x.q; }
-  function pct(x) { return Math.round(x.r / known(x) * 1000) / 10; }
+  function split(x) { return x && x.r !== null ? [String(x.r), String(known(x) - x.r)] : ['', '']; }
   function plus(a, b) {
     if (!a || !b) return a || b || null;
     var k = known(a) + known(b);
@@ -295,17 +368,15 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   // ---- 表单 ----
   var rows = [], chips = [], bars = [];
   function open(i, on) { rows[i].hidden = !on; chips[i].setAttribute('aria-pressed', on); $('rows').hidden = rows.every(function (r) { return r.hidden; }); }
-  function filled(i) { return ['t', 'q', 'p'].some(function (f) { return $(f + i).value !== ''; }); }
+  function filled(i) { return FIELDS.some(function (f) { return $(f + i).value !== ''; }); }
   // add 为真时给出空白表单，填的数会加到当天
   function fillForm(add) {
     var x = !add && data[sel] || { t: {}, c: {}, n: '' };
     adding = !!add;
     SUBJECTS.forEach(function (s, i) {
-      var c = x.c[s];
-      $('t' + i).value = x.t[s] || '';
-      $('q' + i).value = c ? c.q : '';
-      $('p' + i).value = c && c.r !== null ? pct(c) : '';
-      open(i, filled(i));
+      var v = split(x.c[s]);
+      $('t' + i).value = x.t[s] || ''; $('r' + i).value = v[0]; $('w' + i).value = v[1];
+      open(i, filled(i) || !!x.c[s]);
     });
     $('n').value = x.n;
     $('old').textContent = x.m || x.q ? '之前记了 ' + [x.m ? clock(x.m) : '', x.q ? x.q + ' 题' : ''].filter(Boolean).join('、') + (x.s ? '（' + x.s.join('、') + '）' : '') + '，没分科。想分开就点科目重新填，保存后会替换掉。' : '';
@@ -313,16 +384,15 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   }
   // 读出表单；有问题时 err 是提示，at 是该改的格子
   function read() {
-    var f = { t: {}, c: {}, sum: 0, err: '', at: '' };
+    var f = { t: {}, c: {}, sum: 0, err: '', at: '' }, was = !adding && data[sel] || { c: {} };
     SUBJECTS.forEach(function (s, i) {
       if (rows[i].hidden) return;
-      var m = int($('t' + i).value, 1e6), q = int($('q' + i).value, 1e6), v = $('p' + i).value, n = Number(v);
-      function no(msg, at) { if (!f.err) { f.err = s + msg; f.at = at + i; } }
-      if (v !== '' && !(n >= 0 && n <= 100)) no('的正确率填 0 到 100', 'p');
-      else if (v !== '' && !q) no('填了正确率，题数也填一下', 'q');
-      if (q > 2000) no('的题数太大了，检查一下', 'q');
+      var m = int($('t' + i).value, 1e6), r = int($('r' + i).value, 1e6), q = r + int($('w' + i).value, 1e6), old = was.c[s];
+      if (q > 2000 && !f.err) { f.err = s + '的题数太大了，检查一下'; f.at = (r > 1000 ? 'r' : 'w') + i; }
       if (m) { f.t[s] = m; f.sum += m; }
-      if (q) f.c[s] = score({ q: q, r: v === '' ? null : q * n / 100, rq: q });
+      if (q) f.c[s] = score({ q: q, r: r });
+      // 旧版有的题没填对错，没重填就原样留着
+      if (old && known(old) < old.q && same(split(old), [$('r' + i).value, $('w' + i).value])) f.c[s] = old;
     });
     return f;
   }
@@ -333,7 +403,12 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   function refresh() {
     var x = data[sel], saved = !!x && !x.rest, edit = saved && dirty && !adding, idle = saved && !dirty && !adding, day = sel === today ? '今天' : '这天';
     $('kind').textContent = (sel === today ? '今天' : '补填') + (adding ? '，再加一点' : x ? (x.rest ? '，休息' : '，已打卡') : '');
-    $('ask').textContent = adding ? '又学了哪科？只填新学的，会自动加上' : saved ? '数字可以直接改，也能再点别的科目' : day + '学了哪科？点一下再填';
+    var total = saved ? minutes(x) : 0;
+    $('lu').setAttribute('data-mood', adding || edit || dirty ? 'look' : x ? (x.rest ? 'sleep' : 'happy') : 'wait');
+    clearTimeout(talking);
+    $('ask').textContent = adding ? '又学啦？\n只填新学的，我来加' : edit ? '改好了记得点保存哦'
+      : idle ? (total ? '学了' + clock(total) + '，真棒！' : '记好啦，真棒！') + '\n点数字就能改'
+      : x ? (sel === today ? '今天好好休息\n明天再一起学' : '这天休息啦\n学了也能补上') : day + '学了哪科呀？\n点一下告诉我';
     $('save').textContent = adding ? '加上去' : edit ? '保存修改' : idle ? '又学了，再加一点' : '打卡';
     $('cancel').hidden = !(adding || edit); $('cancel').textContent = adding ? '不加了' : '不改了';
     $('copy').hidden = !idle;
@@ -341,15 +416,13 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
     $('rest').hidden = !!x; $('rest').textContent = day + '休息';
     $('back').hidden = sel === today;
 
-    // 正确率超过 100 马上提醒；其他问题等点了打卡再说
-    var over = false, f = read(), a = { q: 0, k: 0, r: 0 }, n = 0;
+    var f = read(), a = { q: 0, k: 0, r: 0 }, n = 0;
     SUBJECTS.forEach(function (s, i) {
-      var v = $('p' + i).value, bad = !rows[i].hidden && v !== '' && !(Number(v) >= 0 && Number(v) <= 100);
-      $('p' + i).parentNode.className = bad ? 'bad' : ''; over = over || bad;
-      if (f.c[s]) { n++; tally(a, idle && x.c[s] || f.c[s]); }
+      var one = { q: 0, k: 0, r: 0 };
+      tally(one, f.c[s]); tally(a, f.c[s]); if (f.c[s]) n++;
+      $('p' + i).textContent = rate(one);
     });
-    $('sum').className = over ? 'say bad' : 'say';
-    $('sum').textContent = over ? '正确率填 0 到 100' : [n > 1 ? '一共 ' + a.q + ' 题' + (a.k ? '，正确率 ' + rate(a) : '') : '', idle && a.k && a.k < a.q ? '有 ' + (a.q - a.k) + ' 题没填正确率，没算进去' : ''].filter(Boolean).join('。');
+    $('sum').textContent = [n > 1 ? '一共 ' + a.q + ' 题' + (a.k ? '，正确率 ' + rate(a) : '') : '', a.k < a.q ? '有 ' + (a.q - a.k) + ' 题没填对错，没算进正确率' : ''].filter(Boolean).join('。');
   }
   // 数字大、单位小
   function show(id, text) {
@@ -391,10 +464,26 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
     }
     pop = '';
   }
-  var timer;
+  var timer, talking;
+  // 摸一下小水豚，她会说句话
+  var WORDS = ['噜～今天也陪你学', '错题记下来，就是赚到', '学累啦？喝口水再来', '慢慢来，每天都在进步', '摸摸头，你已经很努力了', '考上那天，我们去吃好吃的'], word = 0;
+  function hop() { var p = $('lu'); p.classList.remove('hop'); void p.getBoundingClientRect(); p.classList.add('hop'); }
+  function party() {
+    hop();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (var i = 0; i < 14; i++) {
+      var d = el('span', 'drop'); d.innerHTML = '<svg width="100%" height="100%"><use href="#tang"/></svg>';
+      d.style.left = (i * 7 + Math.random() * 4) + '%'; d.style.animationDelay = Math.random() * .7 + 's';
+      document.body.appendChild(d); setTimeout(d.remove.bind(d), 2600);
+    }
+  }
   function toast(s) { var t = $('toast'); t.textContent = s; t.className = 'on'; clearTimeout(timer); timer = setTimeout(function () { t.className = ''; }, 2200); }
 
   // ---- 操作 ----
+  $('pet').onclick = function () {
+    hop(); $('ask').textContent = WORDS[word++ % WORDS.length];
+    clearTimeout(talking); talking = setTimeout(refresh, 3200);
+  };
   function touched() { dirty = true; refresh(); }
   function go(k) {
     if (k === sel) return;
@@ -410,7 +499,7 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
     if (was && !dirty && !adding) { fillForm(true); render(); window.scrollTo(0, 0); return; }
     var f = read(), n = $('n').value.trim(), old = was || { t: {}, c: {}, n: '' };
     if (f.err) { toast(f.err); $(f.at).focus(); return; }
-    if (!f.sum && same(f.c, {}) && !(adding ? n : old.m || old.q)) { toast(adding ? '先点科目，填这次新学的' : '先点一个科目，填学了多久或做了几题'); return; }
+    if (!f.sum && same(f.c, {}) && !(adding ? n : old.m || old.q)) { toast(adding ? '先点科目，填这次新学的' : '先点一个科目，填学了多久或对错几题'); return; }
     var x = { t: f.t, c: f.c, n: n, rest: false }, keepTime = true, keepScore = true;
     if (adding) {
       SUBJECTS.forEach(function (s) {
@@ -419,11 +508,6 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
       });
       x.n = [old.n, n].filter(Boolean).join('；');
     } else {
-      // 没动过的成绩原样保留，免得来回换算走样
-      SUBJECTS.forEach(function (s, i) {
-        var o = old.c[s];
-        if (o && x.c[s] && o.q === x.c[s].q && $('p' + i).value === (o.r === null ? '' : String(pct(o)))) x.c[s] = o;
-      });
       keepTime = SUBJECTS.every(function (s) { return (x.t[s] || 0) === (old.t[s] || 0); });
       keepScore = SUBJECTS.every(function (s) { return same(x.c[s], old.c[s]); });
     }
@@ -433,7 +517,7 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
     if (minutes(x) > 1440) { toast('一天加起来超过 24 小时了，检查一下'); return; }
     if (document.activeElement) document.activeElement.blur();
     var msg = adding ? '加好了' : was ? '改好了' : sel === today ? '' : '补好了';
-    if (commit(x)) toast(msg || '打卡成功，连续 ' + streak() + ' 天');
+    if (commit(x)) { toast(msg || '打卡成功，连续 ' + streak() + ' 天'); if (!was) party(); else hop(); }
   };
   $('cancel').onclick = function () { fillForm(); render(); };
   $('rest').onclick = function () {
@@ -446,7 +530,7 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
   };
   $('back').onclick = function () { go(today); };
   $('copy').onclick = function () {
-    function line(name, m, c) { return name + ' ' + [m ? clock(m) : '', c ? c.q + ' 题' + (c.r !== null ? '，正确率 ' + pct(c) + '%' : '') : ''].filter(Boolean).join('，'); }
+    function line(name, m, c) { return name + ' ' + [m ? clock(m) : '', c ? c.q + ' 题' + (c.r === null ? '' : c.rq ? '，正确率 ' + Math.round(c.r / c.rq * 100) + '%' : '，对 ' + c.r + ' 错 ' + (c.q - c.r) + '，正确率 ' + Math.round(c.r / c.q * 100) + '%') : ''].filter(Boolean).join('，'); }
     var x = data[sel], a = [pretty(sel) + ' 打卡' + (sel === today ? '，连续 ' + streak() + ' 天' : '')], sum = { q: 0, k: 0, r: 0 }, left = score(x), n = left ? 1 : 0;
     SUBJECTS.forEach(function (s) { if (x.t[s] || x.c[s]) a.push(line(s, x.t[s], x.c[s])); if (x.c[s]) { n++; tally(sum, x.c[s]); } });
     if (x.m || left) { a.push(line(x.s ? x.s.join('、') : '没分科', x.m, left)); tally(sum, left); }
@@ -490,22 +574,22 @@ dialog textarea { width: 100%; height: 130px; padding: 10px; border: 1px solid v
     chip.type = 'button'; row.hidden = true;
     chip.onclick = function () {
       if (row.hidden) { open(i, true); refresh(); $('t' + i).focus(); return; }
-      if (filled(i)) {
+      if (filled(i) || !adding && data[sel] && data[sel].c[s]) {
         if (!confirm('去掉「' + s + '」这一行？')) return;
-        ['t', 'q', 'p'].forEach(function (f) { $(f + i).value = ''; });
+        FIELDS.forEach(function (f) { $(f + i).value = ''; });
         dirty = true;
       }
       open(i, false); refresh();
     };
     row.appendChild(el('span', '', s));
-    [['t', '分', '学了多少分钟', 1440], ['q', '题', '做了多少题', 2000], ['p', '%', '正确率', 100]].forEach(function (f) {
+    [['t', '分', '学了多少分钟', 1440], ['r', '对', '做对几题', 2000], ['w', '错', '做错几题', 2000]].forEach(function (f) {
       var cell = el('label'), box = el('input');
-      box.id = f[0] + i; box.type = 'number'; box.min = 0; box.max = f[3]; box.placeholder = '0';
-      box.inputMode = f[0] === 'p' ? 'decimal' : 'numeric'; if (f[0] === 'p') box.step = 'any';
+      box.id = f[0] + i; box.type = 'number'; box.min = 0; box.max = f[3]; box.placeholder = '0'; box.inputMode = 'numeric';
       box.setAttribute('aria-label', s + f[2]); box.setAttribute('enterkeyhint', 'next');
       box.addEventListener('input', touched);
       cell.appendChild(box); cell.appendChild(document.createTextNode(f[1])); row.appendChild(cell);
     });
+    var out = el('output'); out.id = 'p' + i; out.setAttribute('aria-label', s + '正确率'); row.appendChild(out);
     chips.push(chip); rows.push(row); $('chips').appendChild(chip); $('rows').appendChild(row);
 
     var b = { line: el('div', 'bar'), fill: el('i'), time: el('span'), count: el('span'), rate: el('span') }, track = el('span', 'track');
