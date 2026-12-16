@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="考公打卡">
+<meta name="theme-color" content="#fdf6f5">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>考公打卡</title>
+<style>
+/* 样子取自考试用的答题卡：红色细线、填涂框、顶部黑色定位块 */
+:root {
+  color-scheme: light;
+  --paper: #fdf6f5;
+  --card: #ffffff;
+  --red: #c8374d;
+  --red-soft: #eeb9c0;
+  --red-wash: #fbe9eb;
+  --lead: #2d2f36;
+  --text: #2d2f36;
+  --mute: #7d6c70;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; background: var(--paper); color: var(--text);
+  font: 16px/1.5 -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--red-soft); outline-offset: 2px; }
+
+.marks { display: flex; justify-content: space-between; margin-bottom: 16px; }
+.marks i { width: 14px; height: 7px; background: var(--lead); }
+
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+h1 { font-size: 17px; margin: 0; color: var(--red); font-weight: 600; }
+.when { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.streak { text-align: right; line-height: 1.1; white-space: nowrap; }
+.streak b { font-size: 44px; font-weight: 700; color: var(--red); letter-spacing: -1px; }
+.streak span { font-size: 14px; color: var(--mute); }
+
+section { background: var(--card); border: 1.5px solid var(--red-soft); border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+.label { display: block; font-size: 14px; color: var(--mute); margin-bottom: 6px; }
+.field + .field { margin-top: 16px; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.num {
+  width: 100%; height: 52px; border: 1.5px solid var(--red-soft); border-radius: 4px; background: #fff;
+  font-size: 24px; font-weight: 600; text-align: center; padding: 0 8px; appearance: textfield; -moz-appearance: textfield;
+}
+.num::-webkit-inner-spin-button { display: none; }
+.num::placeholder, textarea::placeholder { color: #a8969b; font-weight: 400; font-size: 16px; }
+.num:focus, textarea:focus { outline: none; border-color: var(--red); }
+.add { display: flex; gap: 8px; margin-top: 8px; }
+.add button { flex: 1; height: 42px; border: 1.5px solid var(--red-soft); border-radius: 4px; background: var(--red-wash); color: var(--red); font-weight: 600; }
+.add button:active { background: var(--red-soft); }
+
+.bubbles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bubble { height: 42px; border: 1.5px solid var(--red-soft); border-radius: 4px; background: #fff; color: var(--red); transition: background .12s, color .12s; }
+.bubble[aria-pressed="true"] { background: var(--lead); border-color: var(--lead); color: #fff; }
+textarea { width: 100%; min-height: 48px; border: 1.5px solid var(--red-soft); border-radius: 4px; padding: 11px 12px; resize: none; background: #fff; display: block; }
+.rate { min-height: 22px; margin: 8px 0 0; font-size: 14px; color: var(--mute); }
+.rate.bad { color: var(--red); font-weight: 600; }
+
+.go { width: 100%; height: 54px; margin-top: 12px; border: 0; border-radius: 6px; background: var(--red); color: #fff; font-size: 19px; font-weight: 600; }
+.go:active { background: #a92a3e; }
+.sub { display: flex; gap: 10px; margin-top: 10px; }
+.sub button { flex: 1; height: 44px; border: 1.5px solid var(--red-soft); border-radius: 6px; background: #fff; color: var(--red); }
+[hidden] { display: none !important; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 4px; text-align: center; }
+.stats div + div { border-left: 1px solid var(--red-soft); }
+.stats b { display: block; font-size: 22px; line-height: 1.3; }
+.stats span { font-size: 13px; color: var(--mute); }
+
+.calhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.calhead strong { font-size: 17px; }
+.calhead button { width: 44px; height: 44px; border: 0; background: none; color: var(--red); font-size: 22px; }
+.calhead button:disabled { color: var(--red-soft); cursor: default; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.grid small { color: var(--mute); font-size: 12px; }
+.day { height: 38px; padding: 0; border: 1.5px solid var(--red-soft); border-radius: 4px; background: #fff; color: var(--red); font-size: 15px; }
+.day.done { background: var(--lead); border-color: var(--lead); color: #fff; }
+.day.rest { background: var(--red-wash); color: var(--mute); }
+.day:disabled { border-color: #f6e3e6; color: #dcc6ca; cursor: default; }
+.day.today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--red); }
+.day.sel:not(.today) { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--lead); }
+.day.pop { animation: pop .35s ease-out; }
+@keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.hint { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+
+footer { display: flex; justify-content: center; gap: 4px; }
+footer button { height: 44px; padding: 0 14px; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.warn { background: var(--red); color: #fff; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+#toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); transform: translate(-50%, 20px); max-width: 86vw;
+  background: var(--lead); color: #fff; border-radius: 6px; padding: 11px 18px; opacity: 0; pointer-events: none; transition: .2s; text-align: center;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+dialog { border: 0; border-radius: 8px; padding: 18px; width: min(92vw, 420px); color: var(--text); }
+dialog::backdrop { background: rgba(45, 47, 54, .5); }
+dialog p { margin: 0 0 10px; }
+dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="warn" id="warn" hidden>这个浏览器存不住记录。请换手机自带的浏览器打开，别用无痕模式。</p>
+
+  <header>
+    <div><h1 id="kind">今天</h1><div class="when" id="when"></div></div>
+    <div class="streak"><span>连续</span> <b id="streak">0</b> <span>天</span></div>
+  </header>
+
+  <section>
+    <div class="field">
+      <label class="label" for="m">学了多少分钟</label>
+      <input class="num" id="m" type="number" inputmode="numeric" min="0" max="1440" placeholder="0">
+      <div class="add"><button type="button" data-add="15">+15</button><button type="button" data-add="30">+30</button><button type="button" data-add="60">+60</button></div>
+    </div>
+    <div class="field">
+      <span class="label" id="subl">学了哪科</span>
+      <div class="bubbles" id="subjects" role="group" aria-labelledby="subl"></div>
+    </div>
+    <div class="field">
+      <div class="row">
+        <div><label class="label" for="q">做题数</label><input class="num" id="q" type="number" inputmode="numeric" min="0" max="2000" placeholder="可以空着"></div>
+        <div><label class="label" for="r">做对数</label><input class="num" id="r" type="number" inputmode="numeric" min="0" max="2000" placeholder="可以空着"></div>
+      </div>
+      <p class="rate" id="rate" aria-live="polite"></p>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label class="label" for="n">想说一句的话</label>
+      <textarea id="n" rows="1" maxlength="200" placeholder="可以不写"></textarea>
+    </div>
+    <button class="go" id="save" type="button">打卡</button>
+    <div class="sub">
+      <button type="button" id="rest">这天休息</button>
+      <button type="button" id="copy" hidden>复制，发微信</button>
+      <button type="button" id="clear" hidden>清除这天</button>
+      <button type="button" id="back" hidden>回到今天</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="统计">
+    <div><b id="sDays">0</b><span>打卡天数</span></div>
+    <div><b id="sHours">0</b><span>学习小时</span></div>
+    <div><b id="sQ">0</b><span>做题数</span></div>
+    <div><b id="sRate">–</b><span>正确率</span></div>
+  </section>
+
+  <section>
+    <div class="calhead"><button type="button" id="prev" aria-label="上个月">‹</button><strong id="month"></strong><button type="button" id="next" aria-label="下个月">›</button></div>
+    <div class="grid" id="cal"></div>
+    <p class="hint">涂黑的是打了卡的日子。漏填了，点那天就能补。</p>
+  </section>
+
+  <footer><button type="button" id="backup">备份记录</button><button type="button" id="restore">恢复记录</button></footer>
+</main>
+
+<dialog id="dlg">
+  <p id="dlgText"></p>
+  <textarea id="dlgArea" aria-label="备份内容"></textarea>
+  <div class="sub"><button type="button" id="dlgNo">关闭</button><button type="button" id="dlgYes">恢复</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'kaogong.v1';
+  var SUBJECTS = ['言语', '判断', '资料', '数量', '常识', '申论'];
+  var WEEK = '日一二三四五六';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---- 日期 ----
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12); }
+  function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+  function pretty(s) { var d = parse(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + WEEK[d.getDay()]; }
+
+  // ---- 存取 ----
+  var memory = {};
+  function load() {
+    try { return clean(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return memory; }
+  }
+  function store() {
+    memory = data;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { $('warn').hidden = false; return false; }
+  }
+  function int(v, max) { v = Math.floor(Number(v)); return v > 0 ? Math.min(v, max) : 0; }
+  // 只留下格式正确的记录，恢复备份时也走这里
+  function clean(o) {
+    var out = {};
+    if (!o || typeof o !== 'object') return out;
+    Object.keys(o).forEach(function (k) {
+      var x = o[k];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || iso(parse(k)) !== k || !x || typeof x !== 'object') return;
+      var q = int(x.q, 2000), hasR = x.r !== null && x.r !== undefined && x.r !== '' && q > 0;
+      out[k] = {
+        m: int(x.m, 1440), q: q, r: hasR ? Math.min(int(x.r, 2000), q) : null,
+        s: (Array.isArray(x.s) ? x.s : []).filter(function (t) { return SUBJECTS.indexOf(t) >= 0; }),
+        n: String(x.n || '').slice(0, 200), rest: x.rest === true
+      };
+    });
+    return out;
+  }
+
+  var data = load();
+  var today = iso(new Date());
+  var sel = today;
+  var view = today.slice(0, 7);
+  var picked = [];
+  var dirty = false;
+  var pop = '';
+
+  try { localStorage.setItem(KEY + '.t', '1'); localStorage.removeItem(KEY + '.t'); } catch (e) { $('warn').hidden = false; }
+
+  // ---- 统计 ----
+  function done(k) { return !!data[k] && !data[k].rest; }
+  function streak() {
+    var k = today, n = 0;
+    if (!data[k]) k = shift(k, -1);
+    while (data[k]) { if (!data[k].rest) n++; k = shift(k, -1); }
+    return n;
+  }
+  function totals() {
+    var t = { days: 0, m: 0, q: 0, rq: 0, r: 0 };
+    Object.keys(data).forEach(function (k) {
+      var x = data[k];
+      if (x.rest) return;
+      t.days++; t.m += x.m; t.q += x.q;
+      if (x.r !== null) { t.rq += x.q; t.r += x.r; }
+    });
+    return t;
+  }
+  function dur(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + ' 小时' : '') + (h && r ? ' ' : '') + (r || !h ? r + ' 分钟' : ''); }
+
+  // ---- 画面 ----
+  function fillForm() {
+    var x = data[sel] || { m: 0, q: 0, r: null, s: [], n: '' };
+    $('m').value = x.m || ''; $('q').value = x.q || ''; $('r').value = x.r === null ? '' : x.r; $('n').value = x.n;
+    picked = x.s.slice(); dirty = false;
+  }
+  function render() {
+    var saved = data[sel], isToday = sel === today;
+    $('kind').textContent = (isToday ? '今天' : '补填') + (saved ? (saved.rest ? '，休息' : '，已打卡') : '');
+    $('when').textContent = pretty(sel);
+    $('streak').textContent = streak();
+    $('save').textContent = saved && !saved.rest ? '保存修改' : '打卡';
+    $('rest').hidden = !!saved; $('rest').textContent = isToday ? '今天休息' : '这天休息';
+    $('copy').hidden = !(saved && !saved.rest);
+    $('clear').hidden = !saved;
+    $('back').hidden = isToday;
+
+    var t = totals();
+    $('sDays').textContent = t.days;
+    $('sHours').textContent = t.m ? (t.m / 60 >= 100 ? Math.round(t.m / 60) : Math.round(t.m / 6) / 10) : 0;
+    $('sQ').textContent = t.q;
+    $('sRate').textContent = t.rq ? Math.round(t.r / t.rq * 100) + '%' : '–';
+
+    var bs = $('subjects').children;
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', picked.indexOf(SUBJECTS[i]) >= 0);
+    rate(); calendar();
+  }
+  function rate() {
+    var q = int($('q').value, 1e6), rv = $('r').value, r = int(rv, 1e6), el = $('rate');
+    var bad = rv !== '' && r > q;
+    el.className = bad ? 'rate bad' : 'rate';
+    el.textContent = bad ? '做对的比做题数多，检查一下' : (q && rv !== '' ? '正确率 ' + Math.round(r / q * 100) + '%' : '');
+    return !bad;
+  }
+  function calendar() {
+    var y = +view.slice(0, 4), m = +view.slice(5) - 1, box = $('cal');
+    $('month').textContent = y + '年' + (m + 1) + '月';
+    $('next').disabled = view >= today.slice(0, 7);
+    box.textContent = '';
+    '一二三四五六日'.split('').forEach(function (w) { var s = document.createElement('small'); s.textContent = w; box.appendChild(s); });
+    var blanks = (new Date(y, m, 1, 12).getDay() + 6) % 7, n = new Date(y, m + 1, 0, 12).getDate();
+    for (var b = 0; b < blanks; b++) box.appendChild(document.createElement('span'));
+    for (var d = 1; d <= n; d++) {
+      var k = view + '-' + ('0' + d).slice(-2), el = document.createElement('button'), x = data[k];
+      el.type = 'button'; el.textContent = d; el.dataset.k = k; el.disabled = k > today;
+      el.className = 'day' + (x ? (x.rest ? ' rest' : ' done') : '') + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (k === pop ? ' pop' : '');
+      el.setAttribute('aria-label', pretty(k) + (x ? (x.rest ? '，休息' : '，已打卡') : ''));
+      box.appendChild(el);
+    }
+    pop = '';
+  }
+  var timer;
+  function toast(s) { var t = $('toast'); t.textContent = s; t.className = 'on'; clearTimeout(timer); timer = setTimeout(function () { t.className = ''; }, 2200); }
+
+  // ---- 操作 ----
+  function go(k) {
+    if (k === sel) return;
+    if (dirty && !confirm('刚才填的还没保存，要放弃吗？')) return;
+    sel = k; view = k.slice(0, 7); fillForm(); render(); window.scrollTo(0, 0);
+  }
+  function commit(x) {
+    var c = {}; c[sel] = x; data[sel] = clean(c)[sel]; dirty = false; pop = sel; view = sel.slice(0, 7);
+    var ok = store(); fillForm(); render(); return ok;
+  }
+  $('save').onclick = function () {
+    if (!rate()) { $('r').focus(); return; }
+    if (Number($('m').value) > 1440) { toast('一天最多 1440 分钟，检查一下'); $('m').focus(); return; }
+    var m = int($('m').value, 1440), q = int($('q').value, 2000);
+    if (!m && !q) { toast('先填学了多少分钟，或者做了几道题'); return; }
+    if (document.activeElement) document.activeElement.blur();
+    var ok = commit({ m: m, q: q, r: $('r').value === '' ? null : $('r').value, s: picked, n: $('n').value.trim(), rest: false });
+    if (ok) toast(sel === today ? '打卡成功，连续 ' + streak() + ' 天' : '补好了');
+  };
+  $('rest').onclick = function () {
+    if (dirty && !confirm('刚才填的不会保存，确定这天休息吗？')) return;
+    if (commit({ rest: true })) toast('好好休息，连续天数不会断');
+  };
+  $('clear').onclick = function () {
+    if (!confirm('清除 ' + pretty(sel) + ' 的记录？')) return;
+    delete data[sel]; store(); fillForm(); render();
+  };
+  $('back').onclick = function () { go(today); };
+  $('copy').onclick = function () {
+    if (dirty) { toast('先点保存修改'); return; }
+    var x = data[sel], a = [pretty(sel) + ' 打卡' + (sel === today ? '，连续 ' + streak() + ' 天' : '')];
+    if (x.m) a.push('学了 ' + dur(x.m) + (x.s.length ? '：' + x.s.join('、') : '')); else if (x.s.length) a.push('学了' + x.s.join('、'));
+    if (x.q) a.push('做题 ' + x.q + ' 道' + (x.r !== null ? '，对 ' + x.r + ' 道（' + Math.round(x.r / x.q * 100) + '%）' : ''));
+    if (x.n) a.push(x.n);
+    copy(a.join('\n'), '复制好了，去微信粘贴');
+  };
+  function copy(text, msg) {
+    function old() {
+      var t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; t.readOnly = true;
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove();
+      if (ok) toast(msg); else dialog('长按下面的文字复制：', text, false);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast(msg); }, old); else old();
+  }
+  function dialog(text, value, canRestore) {
+    $('dlgText').textContent = text; $('dlgArea').value = value; $('dlgYes').hidden = !canRestore;
+    if ($('dlg').showModal) $('dlg').showModal(); else $('dlg').setAttribute('open', '');
+  }
+  function closeDialog() { if ($('dlg').close) $('dlg').close(); else $('dlg').removeAttribute('open'); }
+  $('backup').onclick = function () {
+    if (!Object.keys(data).length) { toast('还没有记录'); return; }
+    copy(JSON.stringify(data), '备份复制好了，发给微信文件传输助手存着');
+  };
+  $('restore').onclick = function () { dialog('把之前备份的那段文字粘贴到这里：', '', true); };
+  $('dlgNo').onclick = closeDialog;
+  $('dlgYes').onclick = function () {
+    var got = {};
+    try { got = clean(JSON.parse($('dlgArea').value.trim())); } catch (e) {}
+    var ks = Object.keys(got);
+    if (!ks.length) { $('dlgText').textContent = '没认出来。要粘贴完整的备份文字，从 { 开始到 } 结束。'; return; }
+    ks.forEach(function (k) { data[k] = got[k]; });
+    store(); closeDialog(); fillForm(); render(); toast('恢复了 ' + ks.length + ' 天的记录');
+  };
+
+  SUBJECTS.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'bubble'; b.textContent = s;
+    b.onclick = function () {
+      var i = picked.indexOf(s); if (i >= 0) picked.splice(i, 1); else picked.push(s);
+      picked.sort(function (a, c) { return SUBJECTS.indexOf(a) - SUBJECTS.indexOf(c); });
+      dirty = true; b.setAttribute('aria-pressed', i < 0);
+    };
+    $('subjects').appendChild(b);
+  });
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.onclick = function () { $('m').value = Math.min(1440, int($('m').value, 1440) + Number(b.dataset.add)); dirty = true; };
+  });
+  ['m', 'q', 'r', 'n'].forEach(function (id) { $(id).addEventListener('input', function () { dirty = true; if (id === 'q' || id === 'r') rate(); }); });
+  $('cal').onclick = function (e) { var k = e.target.dataset && e.target.dataset.k; if (k && !e.target.disabled) go(k); };
+  function turn(n) { var d = new Date(+view.slice(0, 4), +view.slice(5) - 1 + n, 1, 12); view = iso(d).slice(0, 7); calendar(); }
+  $('prev').onclick = function () { turn(-1); };
+  $('next').onclick = function () { turn(1); };
+
+  // 过了零点再打开，自动换到新的一天
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var now = iso(new Date());
+    if (now === today) return;
+    var follow = sel === today && !dirty;
+    today = now;
+    if (follow) { sel = now; view = now.slice(0, 7); fillForm(); }
+    render();
+  });
+
+  fillForm(); render();
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
