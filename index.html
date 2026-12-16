@@ -58,13 +58,13 @@ section { background: var(--card); border: 1.5px solid var(--red-soft); border-r
 .num::-webkit-inner-spin-button { display: none; }
 .num::placeholder, textarea::placeholder { color: #a8969b; font-weight: 400; font-size: 16px; }
 .num:focus, textarea:focus { outline: none; border-color: var(--red); }
-.add { display: flex; gap: 8px; margin-top: 8px; }
-.add button { flex: 1; height: 42px; border: 1.5px solid var(--red-soft); border-radius: 4px; background: var(--red-wash); color: var(--red); font-weight: 600; }
-.add button:active { background: var(--red-soft); }
-
-.bubbles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.bubble { height: 42px; border: 1.5px solid var(--red-soft); border-radius: 4px; background: #fff; color: var(--red); transition: background .12s, color .12s; }
-.bubble[aria-pressed="true"] { background: var(--lead); border-color: var(--lead); color: #fff; }
+.subj { display: grid; grid-template-columns: 62px 1fr 54px 54px; gap: 8px; }
+.subj + .subj { margin-top: 8px; }
+.subj label { display: flex; align-items: center; justify-content: center; height: 46px; border: 1.5px solid var(--red-soft); border-radius: 4px; color: var(--red); transition: background .12s, color .12s; }
+.subj.on label { background: var(--lead); border-color: var(--lead); color: #fff; }
+.subj .num { height: 46px; font-size: 20px; }
+.subj button { height: 46px; padding: 0; border: 1.5px solid var(--red-soft); border-radius: 4px; background: var(--red-wash); color: var(--red); font-weight: 600; }
+.subj button:active { background: var(--red-soft); }
 textarea { width: 100%; min-height: 48px; border: 1.5px solid var(--red-soft); border-radius: 4px; padding: 11px 12px; resize: none; background: #fff; display: block; }
 .rate { min-height: 22px; margin: 8px 0 0; font-size: 14px; color: var(--mute); }
 .rate.bad { color: var(--red); font-weight: 600; }
@@ -75,8 +75,10 @@ textarea { width: 100%; min-height: 48px; border: 1.5px solid var(--red-soft); b
 .sub button { flex: 1; height: 44px; border: 1.5px solid var(--red-soft); border-radius: 6px; background: #fff; color: var(--red); }
 [hidden] { display: none !important; }
 
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 4px; text-align: center; }
-.stats div + div { border-left: 1px solid var(--red-soft); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 4px; text-align: center; row-gap: 14px; }
+.stats h2 { grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 400; color: var(--mute); }
+.stats div { border-left: 1px solid var(--red-soft); }
+.stats div:nth-of-type(3n+1) { border-left: 0; }
 .stats b { display: block; font-size: 22px; line-height: 1.3; }
 .stats span { font-size: 13px; color: var(--mute); }
 
@@ -123,28 +125,25 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
 
   <section>
     <div class="field">
-      <label class="label" for="m">学了多少分钟</label>
-      <input class="num" id="m" type="number" inputmode="numeric" min="0" max="1440" placeholder="0">
-      <div class="add"><button type="button" data-add="15">+15</button><button type="button" data-add="30">+30</button><button type="button" data-add="60">+60</button></div>
-    </div>
-    <div class="field">
-      <span class="label" id="subl">学了哪科</span>
-      <div class="bubbles" id="subjects" role="group" aria-labelledby="subl"></div>
+      <span class="label" id="subl">每科学了多少分钟，没学的空着</span>
+      <div id="subjects" role="group" aria-labelledby="subl"></div>
+      <p class="rate" id="old" hidden></p>
     </div>
     <div class="field">
       <div class="row">
         <div><label class="label" for="q">做题数</label><input class="num" id="q" type="number" inputmode="numeric" min="0" max="2000" placeholder="可以空着"></div>
-        <div><label class="label" for="r">做对数</label><input class="num" id="r" type="number" inputmode="numeric" min="0" max="2000" placeholder="可以空着"></div>
+        <div><label class="label" for="p">正确率（%）</label><input class="num" id="p" type="number" inputmode="decimal" step="any" min="0" max="100" placeholder="可以空着"></div>
       </div>
       <p class="rate" id="rate" aria-live="polite"></p>
     </div>
     <div class="field" style="margin-top:8px">
       <label class="label" for="n">想说一句的话</label>
-      <textarea id="n" rows="1" maxlength="200" placeholder="可以不写"></textarea>
+      <textarea id="n" rows="1" maxlength="500" placeholder="可以不写"></textarea>
     </div>
     <button class="go" id="save" type="button">打卡</button>
     <div class="sub">
       <button type="button" id="rest">这天休息</button>
+      <button type="button" id="cancel" hidden>不改了</button>
       <button type="button" id="copy" hidden>复制，发微信</button>
       <button type="button" id="clear" hidden>清除这天</button>
       <button type="button" id="back" hidden>回到今天</button>
@@ -153,15 +152,16 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
 
   <section class="stats" aria-label="统计">
     <div><b id="sDays">0</b><span>打卡天数</span></div>
-    <div><b id="sHours">0</b><span>学习小时</span></div>
     <div><b id="sQ">0</b><span>做题数</span></div>
     <div><b id="sRate">–</b><span>正确率</span></div>
   </section>
 
+  <section class="stats" id="sBy"><h2>各科一共学了</h2></section>
+
   <section>
     <div class="calhead"><button type="button" id="prev" aria-label="上个月">‹</button><strong id="month"></strong><button type="button" id="next" aria-label="下个月">›</button></div>
     <div class="grid" id="cal"></div>
-    <p class="hint">涂黑的是打了卡的日子。漏填了，点那天就能补。</p>
+    <p class="hint">涂黑的是打了卡的日子。点哪天都能补填、修改。</p>
   </section>
 
   <footer><button type="button" id="backup">备份记录</button><button type="button" id="restore">恢复记录</button></footer>
@@ -205,12 +205,17 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
     Object.keys(o).forEach(function (k) {
       var x = o[k];
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || iso(parse(k)) !== k || !x || typeof x !== 'object') return;
-      var q = int(x.q, 2000), hasR = x.r !== null && x.r !== undefined && x.r !== '' && q > 0;
-      out[k] = {
-        m: int(x.m, 1440), q: q, r: hasR ? Math.min(int(x.r, 2000), q) : null,
-        s: (Array.isArray(x.s) ? x.s : []).filter(function (t) { return SUBJECTS.indexOf(t) >= 0; }),
-        n: String(x.n || '').slice(0, 200), rest: x.rest === true
-      };
+      var q = int(x.q, 9999), hasR = q > 0 && x.r !== null && x.r !== undefined && x.r !== '' && Number(x.r) >= 0;
+      var rq = hasR ? Math.min(int(x.rq, 9999) || q, q) : 0;
+      var t = {}, sum = 0, raw = x.t && typeof x.t === 'object' ? x.t : {};
+      SUBJECTS.forEach(function (s) { var v = int(raw[s], 1440); if (v) { t[s] = v; sum += v; } });
+      var m = int(x.m, 1440);
+      var s = (Array.isArray(x.s) ? x.s : []).filter(function (v) { return SUBJECTS.indexOf(v) >= 0; });
+      if (m && s.length === 1) { t[s[0]] = Math.min((t[s[0]] || 0) + m, 1440); m = 0; s = []; }
+      out[k] = { t: t, q: q, r: hasR ? Math.round(Math.min(Number(x.r), rq) * 1e4) / 1e4 : null, n: String(x.n || '').slice(0, 500), rest: x.rest === true };
+      if (hasR && rq < q) out[k].rq = rq;
+      if (m) out[k].m = m;
+      if (s.length && (m || !sum)) out[k].s = s;
     });
     return out;
   }
@@ -219,8 +224,8 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
   var today = iso(new Date());
   var sel = today;
   var view = today.slice(0, 7);
-  var picked = [];
   var dirty = false;
+  var adding = false;
   var pop = '';
 
   try { localStorage.setItem(KEY + '.t', '1'); localStorage.removeItem(KEY + '.t'); } catch (e) { $('warn').hidden = false; }
@@ -234,49 +239,63 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
     return n;
   }
   function totals() {
-    var t = { days: 0, m: 0, q: 0, rq: 0, r: 0 };
+    var t = { days: 0, by: {}, q: 0, rq: 0, r: 0 };
     Object.keys(data).forEach(function (k) {
       var x = data[k];
       if (x.rest) return;
-      t.days++; t.m += x.m; t.q += x.q;
-      if (x.r !== null) { t.rq += x.q; t.r += x.r; }
+      t.days++; t.q += x.q;
+      SUBJECTS.forEach(function (s) { t.by[s] = (t.by[s] || 0) + (x.t[s] || 0); });
+      if (x.r !== null) { t.rq += x.rq || x.q; t.r += x.r; }
     });
     return t;
   }
+  function pct(x) { return Math.round(x.r / (x.rq || x.q) * 1000) / 10; }
   function dur(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + ' 小时' : '') + (h && r ? ' ' : '') + (r || !h ? r + ' 分钟' : ''); }
 
   // ---- 画面 ----
-  function fillForm() {
-    var x = data[sel] || { m: 0, q: 0, r: null, s: [], n: '' };
-    $('m').value = x.m || ''; $('q').value = x.q || ''; $('r').value = x.r === null ? '' : x.r; $('n').value = x.n;
-    picked = x.s.slice(); dirty = false;
+  // add 为真时给出空白表单，填的数会加到当天
+  function fillForm(add) {
+    var x = !add && data[sel] || { t: {}, q: 0, r: null, n: '' };
+    adding = !!add;
+    SUBJECTS.forEach(function (s, i) { $('t' + i).value = x.t[s] || ''; });
+    $('q').value = x.q || ''; $('p').value = x.r === null ? '' : pct(x); $('n').value = x.n;
+    $('old').hidden = !x.m;
+    $('old').textContent = x.m ? '之前记了一共 ' + dur(x.m) + (x.s ? '（' + x.s.join('、') + '）' : '') + '，没分科。想分开就填在上面，再保存。' : '';
+    dirty = false; paint(); grow();
   }
+  function paint() { SUBJECTS.forEach(function (s, i) { $('t' + i).parentNode.className = int($('t' + i).value, 1440) ? 'subj on' : 'subj'; }); }
+  function grow() { var n = $('n'); n.style.height = 'auto'; n.style.height = Math.max(48, n.scrollHeight + 3) + 'px'; }
+  // 按钮和提示跟着状态变：没打卡、已打卡、正在改、再加一点
+  function buttons() {
+    var x = data[sel], saved = !!x && !x.rest, edit = saved && dirty && !adding, idle = saved && !dirty && !adding;
+    $('save').textContent = adding ? '加上去' : edit ? '保存修改' : idle ? '又学了，再加一点' : '打卡';
+    $('cancel').hidden = !(adding || edit); $('cancel').textContent = adding ? '不加了' : '不改了';
+    $('copy').hidden = !idle;
+    $('clear').hidden = !x || adding || edit;
+    $('rest').hidden = !!x; $('rest').textContent = sel === today ? '今天休息' : '这天休息';
+    $('back').hidden = sel === today;
+    $('subl').textContent = adding ? '只填新学的分钟数，会加到这天里' : saved ? '要修改，直接改数字再保存' : '每科学了多少分钟，没学的空着';
+  }
+  function touched() { dirty = true; paint(); rate(); buttons(); }
+  function brief(m) { return !m ? '–' : m < 60 ? m + ' 分' : (m < 6000 ? Math.round(m / 6) / 10 : Math.round(m / 60)) + ' 时'; }
   function render() {
     var saved = data[sel], isToday = sel === today;
-    $('kind').textContent = (isToday ? '今天' : '补填') + (saved ? (saved.rest ? '，休息' : '，已打卡') : '');
+    $('kind').textContent = (isToday ? '今天' : '补填') + (adding ? '，再加一点' : saved ? (saved.rest ? '，休息' : '，已打卡') : '');
     $('when').textContent = pretty(sel);
     $('streak').textContent = streak();
-    $('save').textContent = saved && !saved.rest ? '保存修改' : '打卡';
-    $('rest').hidden = !!saved; $('rest').textContent = isToday ? '今天休息' : '这天休息';
-    $('copy').hidden = !(saved && !saved.rest);
-    $('clear').hidden = !saved;
-    $('back').hidden = isToday;
-
     var t = totals();
     $('sDays').textContent = t.days;
-    $('sHours').textContent = t.m ? (t.m / 60 >= 100 ? Math.round(t.m / 60) : Math.round(t.m / 6) / 10) : 0;
+    SUBJECTS.forEach(function (s, i) { $('b' + i).textContent = brief(t.by[s]); });
     $('sQ').textContent = t.q;
     $('sRate').textContent = t.rq ? Math.round(t.r / t.rq * 100) + '%' : '–';
 
-    var bs = $('subjects').children;
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', picked.indexOf(SUBJECTS[i]) >= 0);
-    rate(); calendar();
+    rate(); buttons(); calendar();
   }
   function rate() {
-    var q = int($('q').value, 1e6), rv = $('r').value, r = int(rv, 1e6), el = $('rate');
-    var bad = rv !== '' && r > q;
+    var q = int($('q').value, 1e6), v = $('p').value, n = Number(v), el = $('rate'), x = data[sel];
+    var bad = v !== '' && !(n >= 0 && n <= 100), gap = !adding && !dirty && x && x.rq ? x.q - x.rq : 0;
     el.className = bad ? 'rate bad' : 'rate';
-    el.textContent = bad ? '做对的比做题数多，检查一下' : (q && rv !== '' ? '正确率 ' + Math.round(r / q * 100) + '%' : '');
+    el.textContent = bad ? '正确率填 0 到 100' : gap ? '其中 ' + gap + ' 题没填正确率，没算进去' : q && v !== '' ? '大约对了 ' + Math.round(q * n / 100) + ' 题' : '';
     return !bad;
   }
   function calendar() {
@@ -310,14 +329,33 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
     var ok = store(); fillForm(); render(); return ok;
   }
   $('save').onclick = function () {
-    if (!rate()) { $('r').focus(); return; }
-    if (Number($('m').value) > 1440) { toast('一天最多 1440 分钟，检查一下'); $('m').focus(); return; }
-    var m = int($('m').value, 1440), q = int($('q').value, 2000);
-    if (!m && !q) { toast('先填学了多少分钟，或者做了几道题'); return; }
+    var old = data[sel] && !data[sel].rest ? data[sel] : null;
+    if (old && !dirty && !adding) { fillForm(true); render(); window.scrollTo(0, 0); return; }
+    if (!rate()) { $('p').focus(); return; }
+    var t = {}, sum = 0, q = int($('q').value, 1e6), v = $('p').value, n = $('n').value.trim(), was = old || { t: {}, q: 0, r: null, n: '' };
+    SUBJECTS.forEach(function (s, i) { var a = int($('t' + i).value, 1e6); if (a) { t[s] = a; sum += a; } });
+    if (v !== '' && !q) { toast('填了正确率，做题数也填一下'); $('q').focus(); return; }
+    if (q > 2000) { toast('做题数太大了，检查一下'); $('q').focus(); return; }
+    if (!sum && !q && !(adding ? n : was.m)) { toast(adding ? '先填这次新学了多少' : '先填学了多少分钟，或者做了几道题'); return; }
+    var x = { t: t, q: q, r: v === '' ? null : q * Number(v) / 100, rq: q, n: n, rest: false };
+    if (adding) {
+      SUBJECTS.forEach(function (s) { if (was.t[s]) { t[s] = (t[s] || 0) + was.t[s]; sum += was.t[s]; } });
+      sum += was.m || 0;
+      x.m = was.m; x.s = was.s; x.q = was.q + q;
+      x.rq = (was.r === null ? 0 : was.rq || was.q) + (x.r === null ? 0 : q);
+      x.r = was.r === null && x.r === null ? null : (was.r || 0) + (x.r || 0);
+      x.n = [was.n, n].filter(Boolean).join('；');
+    } else if (old) {
+      // 没动过的部分原样保留
+      if (JSON.stringify(t) === JSON.stringify(was.t)) { x.m = was.m; x.s = was.s; }
+      if (q === was.q && v === (was.r === null ? '' : String(pct(was)))) { x.r = was.r; x.rq = was.rq || was.q; }
+    }
+    if (sum > 1440) { toast('一天加起来超过 24 小时了，检查一下'); return; }
     if (document.activeElement) document.activeElement.blur();
-    var ok = commit({ m: m, q: q, r: $('r').value === '' ? null : $('r').value, s: picked, n: $('n').value.trim(), rest: false });
-    if (ok) toast(sel === today ? '打卡成功，连续 ' + streak() + ' 天' : '补好了');
+    var msg = adding ? '加好了' : old ? '改好了' : sel === today ? '' : '补好了';
+    if (commit(x)) toast(msg || '打卡成功，连续 ' + streak() + ' 天');
   };
+  $('cancel').onclick = function () { fillForm(); render(); };
   $('rest').onclick = function () {
     if (dirty && !confirm('刚才填的不会保存，确定这天休息吗？')) return;
     if (commit({ rest: true })) toast('好好休息，连续天数不会断');
@@ -328,10 +366,10 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
   };
   $('back').onclick = function () { go(today); };
   $('copy').onclick = function () {
-    if (dirty) { toast('先点保存修改'); return; }
     var x = data[sel], a = [pretty(sel) + ' 打卡' + (sel === today ? '，连续 ' + streak() + ' 天' : '')];
-    if (x.m) a.push('学了 ' + dur(x.m) + (x.s.length ? '：' + x.s.join('、') : '')); else if (x.s.length) a.push('学了' + x.s.join('、'));
-    if (x.q) a.push('做题 ' + x.q + ' 道' + (x.r !== null ? '，对 ' + x.r + ' 道（' + Math.round(x.r / x.q * 100) + '%）' : ''));
+    var by = SUBJECTS.filter(function (s) { return x.t[s]; }).map(function (s) { return s + ' ' + dur(x.t[s]); });
+    if (by.length) a.push(by.join('，')); else if (x.m) a.push('学了 ' + dur(x.m) + (x.s ? '：' + x.s.join('、') : ''));
+    if (x.q) a.push('做题 ' + x.q + ' 道' + (x.r !== null ? '，正确率 ' + pct(x) + '%' : ''));
     if (x.n) a.push(x.n);
     copy(a.join('\n'), '复制好了，去微信粘贴');
   };
@@ -365,19 +403,22 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
     store(); closeDialog(); fillForm(); render(); toast('恢复了 ' + ks.length + ' 天的记录');
   };
 
-  SUBJECTS.forEach(function (s) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'bubble'; b.textContent = s;
-    b.onclick = function () {
-      var i = picked.indexOf(s); if (i >= 0) picked.splice(i, 1); else picked.push(s);
-      picked.sort(function (a, c) { return SUBJECTS.indexOf(a) - SUBJECTS.indexOf(c); });
-      dirty = true; b.setAttribute('aria-pressed', i < 0);
-    };
-    $('subjects').appendChild(b);
+  SUBJECTS.forEach(function (s, i) {
+    var row = document.createElement('div'), name = document.createElement('label'), box = document.createElement('input');
+    name.htmlFor = box.id = 't' + i; name.textContent = s;
+    box.className = 'num'; box.type = 'number'; box.inputMode = 'numeric'; box.min = 0; box.max = 1440; box.placeholder = '0';
+    box.addEventListener('input', touched);
+    row.appendChild(name); row.appendChild(box);
+    [15, 30].forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = '+' + n; b.setAttribute('aria-label', s + '加 ' + n + ' 分钟');
+      b.onclick = function () { box.value = Math.min(1440, int(box.value, 1440) + n); touched(); };
+      row.appendChild(b);
+    });
+    $('subjects').appendChild(row);
+    var cell = document.createElement('div'), num = document.createElement('b'), cap = document.createElement('span');
+    num.id = 'b' + i; cap.textContent = s; cell.appendChild(num); cell.appendChild(cap); $('sBy').appendChild(cell);
   });
-  document.querySelectorAll('[data-add]').forEach(function (b) {
-    b.onclick = function () { $('m').value = Math.min(1440, int($('m').value, 1440) + Number(b.dataset.add)); dirty = true; };
-  });
-  ['m', 'q', 'r', 'n'].forEach(function (id) { $(id).addEventListener('input', function () { dirty = true; if (id === 'q' || id === 'r') rate(); }); });
+  ['q', 'p', 'n'].forEach(function (id) { $(id).addEventListener('input', function () { touched(); if (id === 'n') grow(); }); });
   $('cal').onclick = function (e) { var k = e.target.dataset && e.target.dataset.k; if (k && !e.target.disabled) go(k); };
   function turn(n) { var d = new Date(+view.slice(0, 4), +view.slice(5) - 1 + n, 1, 12); view = iso(d).slice(0, 7); calendar(); }
   $('prev').onclick = function () { turn(-1); };
@@ -395,7 +436,12 @@ dialog textarea { height: 130px; font-size: 13px; resize: vertical; }
   });
 
   fillForm(); render();
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    // 有新版本时自动换上；正在填的时候不打断
+    var had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had && !dirty) location.reload(); had = true; });
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
 })();
 </script>
 </body>

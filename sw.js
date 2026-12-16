@@ -1,9 +1,9 @@
 // 打开过一次后，没网也能用。有网时在后台悄悄更新，下次打开生效。
-var CACHE = 'kaogong-1';
+var CACHE = 'kaogong-2';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
-      var fresh = fetch(e.request).then(function (r) {
+      var fresh = fetch(e.request.url, { cache: 'no-cache' }).then(function (r) {
         if (r.ok) c.put(e.request, r.clone());
         return r;
       });
